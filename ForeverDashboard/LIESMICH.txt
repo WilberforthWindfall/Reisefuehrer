@@ -1,5 +1,5 @@
 =====================================================================
-  REISEFÜHRER  -  Version 0.12.1 (Beta)
+  REISEFÜHRER  -  Version 0.12.2 (Beta)
   Ein Add-on für World of Warcraft: Forever
 =====================================================================
 
@@ -21,6 +21,14 @@ Das Add-on lernt beim Spielen mit und teilt dieses Wissen automatisch
 mit Mitspielern, die das Add-on auch haben (in deiner Gruppe und in
 deiner Gilde). So profitiert ihr gegenseitig.
 
+
+Neu in 0.12.2
+-------------
+  * Weniger Chat: Das Add-on schreibt nur noch beim Start eine Zeile
+    in den Chat. Hinweise wie "Lehrer erfasst", "Beute-Rezept erfasst"
+    oder "Neu beim Klassenlehrer" lassen sich in den Optionen
+    (Rechtsklick auf den Minimap-Knopf oder /fd optionen) mit
+    "Hinweise im Chat zeigen" wieder einschalten.
 
 Neu in 0.12.1
 -------------
@@ -51,7 +59,8 @@ Installation (einmalig, ca. 2 Minuten)
 2. Öffne den Ordner, in dem WoW installiert ist. Meistens:
       C:\Program Files (x86)\World of Warcraft\
 3. Gehe in den Ordner deiner WoW-Forever-Version.
-   In der Beta heißt er:   _classic_beta_
+   Er heißt:               _forever_
+   (In der früheren Beta hieß er _classic_beta_.)
    Darin weiter in:        Interface  ->  AddOns
    (Gibt es den Ordner "AddOns" nicht, lege ihn einfach an.)
 4. Entpacke die ZIP-Datei genau dort hinein.
@@ -60,10 +69,14 @@ Installation (einmalig, ca. 2 Minuten)
       ...\Interface\AddOns\ForeverDashboard\ForeverDashboard.toc
    (Der Ordner heißt weiterhin "ForeverDashboard" - das ist so gewollt,
    damit deine bisher gesammelten Daten erhalten bleiben.)
+   ACHTUNG: Windows legt beim "Alle extrahieren" gern einen zusätzlichen
+   Ordner an (z. B. ...\AddOns\Reisefuehrer\ForeverDashboard\...).
+   Dann findet das Spiel das Add-on nicht! Der Ordner "ForeverDashboard"
+   muss DIREKT im Ordner "AddOns" liegen.
 5. Starte WoW. In der Charakterauswahl unten links auf "AddOns"
    klicken und prüfen, dass "Reiseführer" angehakt ist.
 6. Einloggen. Im Chat erscheint:
-      "Reiseführer: Version 0.12.1 (Beta) geladen."
+      "Reiseführer: Version 0.12.2 (Beta) geladen."
 
 Fertig!
 
@@ -142,7 +155,8 @@ Im Fenster:
     Stufen) und "Später". Was du schon kannst, steht in deinem
     Zauberbuch. Auswahllisten für Kategorie
     (z. B. Heilig, Schutz), Anzeige und Sortierung. Steigst du eine
-    Stufe auf, nennt das Add-on im Chat, was jetzt neu lernbar ist.
+    Stufe auf, nennt das Add-on im Chat, was jetzt neu lernbar ist
+    (nur wenn "Hinweise im Chat zeigen" in den Optionen an ist).
   * Reiter "Notizen": oben wählst du "Charakter" oder "Ganzer
     Account". Es speichert von selbst.
   * Verschieben: das farbige Banner mit der Maus ziehen.

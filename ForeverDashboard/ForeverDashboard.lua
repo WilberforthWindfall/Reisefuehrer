@@ -1,4 +1,4 @@
--- Reiseführer (früher "Forever Dashboard") 0.12.1 (Beta)
+-- Reiseführer (früher "Forever Dashboard") 0.12.2 (Beta)
 -- Interner Ordner- und Datenname bleibt ForeverDashboard, damit alle Daten erhalten bleiben.
 -- Liest Charakter-, Berufs- und Rezeptdaten ausschliesslich ueber die normale
 -- Add-on-Schnittstelle und speichert sie in ForeverDashboardData (SavedVariables).
@@ -12,6 +12,17 @@ local function Melden(text)
     print(ADDON_TITEL .. ": " .. text)
 end
 
+-- Automatische Hinweise (Lehrer/Händler/Beute erfasst, neu lernbar ...): Standard stumm,
+-- in den Optionen einschaltbar ("Hinweise im Chat zeigen", settings.optionen.chat).
+-- Antworten auf eigene /fd-Befehle und die Startmeldung kommen immer ueber Melden.
+local function Hinweis(text)
+    local e = ForeverDashboardData and ForeverDashboardData.settings
+    local o = e and e.optionen
+    if o and o.chat == true then
+        Melden(text)
+    end
+end
+
 local function Zeitstempel()
     return time(), date("%Y-%m-%d %H:%M:%S")
 end
@@ -22,7 +33,7 @@ local function Grunddaten()
     -- Ueberbleibsel einer frueheren Version entfernen
     ForeverDashboardData.professions = nil
     ForeverDashboardData.character = nil
-    ForeverDashboardData.addonVersion = "0.12.1"
+    ForeverDashboardData.addonVersion = "0.12.2"
 end
 
 local function CharakterSchluessel()
@@ -683,19 +694,19 @@ local function LehrerEinlesen(anlass, laut)
     lehrerLaeuft = false
     lehrerLetzterLauf = time()
     if not ok then
-        Melden("|cffff4444Fehler beim Lesen des Lehrers:|r " .. tostring(anzahl)
+        Hinweis("|cffff4444Fehler beim Lesen des Lehrers:|r " .. tostring(anzahl)
             .. " - bitte /reload und Claude Bescheid geben.")
         return
     end
     if klassen and klassen > 0 then
-        Melden("|cff44ff44Klassenlehrer erfasst:|r " .. (UnitName("npc") or "Lehrer") .. " (" .. klassen
+        Hinweis("|cff44ff44Klassenlehrer erfasst:|r " .. (UnitName("npc") or "Lehrer") .. " (" .. klassen
             .. " Fähigkeiten). Zu sehen im Reiter \"Fähigkeiten\".")
     elseif anzahl > 0 then
-        Melden("|cff44ff44Lehrer erfasst:|r " .. (UnitName("npc") or "Lehrer") .. " (" .. anzahl
+        Hinweis("|cff44ff44Lehrer erfasst:|r " .. (UnitName("npc") or "Lehrer") .. " (" .. anzahl
             .. " Angebote mit Berufswert). Mit /reload in die Datei schreiben.")
     elseif (gesamt or 0) > 0 then
         -- Liste hat Eintraege, aber nichts davon passte: das ist ein echtes Problem
-        Melden("|cffffaa00Lehrerfenster erkannt (" .. gesamt .. " Einträge), aber nichts davon erkannt.|r "
+        Hinweis("|cffffaa00Lehrerfenster erkannt (" .. gesamt .. " Einträge), aber nichts davon erkannt.|r "
             .. "Bitte /reload eingeben und Claude Bescheid geben.")
     end
     -- 0 Eintraege: Der Lehrer bietet diesem Charakter nichts an (z. B. ein Lehrer fuer einen
@@ -787,7 +798,7 @@ local function HaendlerEinlesen()
     end
 
     if anzahl > 0 then
-        Melden("|cff44ff44Händler erfasst:|r " .. haendler .. " (" .. anzahl .. " Rezepte). "
+        Hinweis("|cff44ff44Händler erfasst:|r " .. haendler .. " (" .. anzahl .. " Rezepte). "
             .. "Mit /reload in die Datei schreiben.")
     end
 end
@@ -894,6 +905,12 @@ K.NEBENBERUFE = { ["Kochkunst"] = true, ["Angeln"] = true, ["Erste Hilfe"] = tru
 
 -- Hat der GERADE GESPIELTE Charakter diesen Beruf wirklich gelernt? (eigene Fertigkeitenliste)
 local function BerufGelernt(charakter, berufName)
+    -- Nebenberufe (Kochkunst, Angeln, Erste Hilfe) fehlen in GetProfessions() dieses Clients.
+    -- Die Pruefung auf fremde Fenster (verlinkt, Gilde, NPC) passiert beim Aufrufer (RezepteEinlesen);
+    -- ein eigenes Berufefenster mit Rezepten dieses Nebenberufs gilt als gelernt.
+    if K.NEBENBERUFE[berufName] then
+        return true
+    end
     for _, b in ipairs(charakter and charakter.professions or {}) do
         if b.name == berufName then
             return true
@@ -1063,7 +1080,7 @@ local function RezepteSpaeterEinlesen()
         wartetAufRezepte = false
         local ok = RezepteEinlesen(true)
         if ok then
-            Melden("Rezepte automatisch gespeichert. Mit /fd siehst du den Stand.")
+            Hinweis("Rezepte automatisch gespeichert. Mit /fd siehst du den Stand.")
         end
     end)
 end
@@ -1409,7 +1426,7 @@ local function BeuteEinlesen()
                     zone = zone, subZone = teilgebiet, x = x, y = y,
                     npcFaction = "Neutral", -- Beute gibt es fuer beide Seiten
                 })
-                Melden("|cff44ff44Beute-Rezept erfasst:|r " .. gegenstand .. " von " .. quelle
+                Hinweis("|cff44ff44Beute-Rezept erfasst:|r " .. gegenstand .. " von " .. quelle
                     .. (zone ~= "" and (" (" .. zone .. ")") or ""))
             end
         end
@@ -3066,7 +3083,7 @@ end
 -- ---------------------------------------------------------------------------
 local O = { teile = {} }
 local AuswahlBauen -- weiter unten gebaut
-O.STANDARD = { look = "klassisch", minimap = true, winkel = 225 }
+O.STANDARD = { look = "klassisch", minimap = true, winkel = 225, chat = false }
 -- Quests: Auswahl "Zeigen" (Vorlage A)
 O.QUEST_FILTER = { "alle", "abgabebereit", "aktiv", "verfuegbar" }
 O.QUEST_FILTER_TEXT = { alle = "Alle offenen", abgabebereit = "Abgabebereit", aktiv = "Aktiv", verfuegbar = "Verfügbar" }
@@ -3238,7 +3255,7 @@ function O.Zeigen()
         return
     end
     f = CreateFrame("Frame", "ForeverDashboardOptionen", UIParent, K.BACKDROP_VORLAGE)
-    f:SetSize(340, 214)
+    f:SetSize(340, 270)
     f:SetPoint("CENTER", 0, 80)
     f:SetFrameStrata("DIALOG")
     f:SetMovable(true)
@@ -3307,6 +3324,14 @@ function O.Zeigen()
         ForeverDashboardData.settings = ForeverDashboardData.settings or {}
         ForeverDashboardData.settings.sync = an
     end)
+    f.chat = haken("Hinweise im Chat zeigen", -168, function() return O.Wert("chat") end, function(an)
+        O.Setzen("chat", an)
+    end)
+    local chatHilfe = Schrift(f, "GameFontDisableSmall")
+    chatHilfe:SetPoint("TOPLEFT", 44, -194)
+    chatHilfe:SetPoint("RIGHT", f, "RIGHT", -20, 0)
+    chatHilfe:SetJustifyH("LEFT")
+    chatHilfe:SetText("z. B. \"Lehrer erfasst\" oder \"Neu beim Klassenlehrer\". Standard: aus.")
     local fuss = Schrift(f, "GameFontDisableSmall")
     fuss:SetPoint("BOTTOMLEFT", 20, 16)
     fuss:SetText("Auch mit /fd optionen. Ohne Minimap-Knopf öffnet /fd das Fenster.")
@@ -3323,6 +3348,7 @@ function O.Auffrischen()
     f.look:Setzen(O.Wert("look") == "spiel" and "Spiel-Look" or "Klassisch")
     f.minimap:SetChecked(f.minimap.holen() and true or false)
     f.sync:SetChecked(f.sync.holen() and true or false)
+    f.chat:SetChecked(f.chat.holen() and true or false)
 end
 
 -- "/fd questtest": prueft NUR, welche Quest-Abfragen WoW Forever anbietet (erledigte Quests
@@ -6642,7 +6668,7 @@ local function FaehigkeitenNachLevelUp(neuesLevel)
     end
     if #namen > 0 then
         table.sort(namen)
-        Melden("|cff44ff44Neu beim Klassenlehrer:|r " .. table.concat(namen, ", "))
+        Hinweis("|cff44ff44Neu beim Klassenlehrer:|r " .. table.concat(namen, ", "))
     end
 end
 
@@ -6715,7 +6741,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
                     end
                 end
             end
-            Melden("Version 0.12.1 (Beta) geladen. /fd öffnet das Fenster, /fd info zeigt den Stand im Chat.")
+            Melden("Version 0.12.2 (Beta) geladen. /fd öffnet das Fenster, /fd info zeigt den Stand im Chat.")
         end)
         SyncStarten()
     elseif event == "SKILL_LINES_CHANGED" or event == "PLAYER_LEVEL_UP" or event == "PLAYER_XP_UPDATE" then
